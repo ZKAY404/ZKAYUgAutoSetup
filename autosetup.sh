@@ -25,7 +25,7 @@ echo ""
 echo "Press Enter when download is complete..."
 read dummy
 
-OUT="$HOME/storage/downloads/$file"
+OUT="/sdcard/Download/$file"
 
 # Wait for file to appear
 echo "Waiting for $file in Downloads..."
