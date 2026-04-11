@@ -1,76 +1,103 @@
-#!/bin/bash
+#!/system/bin/sh
 
 # Script to install Roblox, inject cookie, execute Lua script, and adjust DPI
 
 # --- Setup & Installation ---
 # Fetch JSON
-json=$(curl -s https://delta.filenetwork.vip/get_files.php)
-
 # Extract first filename starting with Delta
-file=$(echo "$json" | grep -o '"name":"Delta[^"]*' | head -n1 | cut -d'"' -f4)
+file=$(curl -s https://delta.filenetwork.vip/get_files.php | grep -o '"name":"Delta[^"]*' | cut -d'"' -f4 | head -n1)
 
 if [ -z "$file" ]; then
     echo "No Delta file found."
     exit 1
 fi
 
+OUT="/data/local/tmp/Delta.apk"
+
 echo "Found file: $file"
 echo "Downloading..."
 
-curl -L "https://delta.filenetwork.vip/file/$file" -o Delta.apk
+curl -L \
+  -e "https://delta.filenetwork.vip/android.html" \
+  -A "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36" \
+  -H "Sec-Fetch-Dest: iframe" \
+  -H "Sec-Fetch-Mode: navigate" \
+  -H "Sec-Fetch-Site: same-origin" \
+  "https://delta.filenetwork.vip/file/$file" \
+  -o "$OUT"
 
-echo "Saved as Delta.apk"
+echo "Saved as $OUT"
 
-echo "Installing Roblox..."
-termux-installer --install-apk Delta.apk
+echo "Checking existing Roblox install..."
 
-# Wait 3 seconds (simulated)
+if pm list packages | grep -q "com.roblox.client"; then
+    echo "Roblox found, uninstalling..."
+    su -c "pm uninstall com.roblox.client"
+fi
+
+echo "Installing APK..."
+su -c "pm install -r $OUT"
+
+echo "Waiting for install to settle..."
 sleep 3
 
-# Force close Roblox (this might need adjustment based on Termux setup)
-pkill -f roblox
+echo "Launching Roblox..."
+su -c "monkey -p com.roblox.client -c android.intent.category.LAUNCHER 1"
+
+sleep 5
+
+echo "Force closing Roblox..."
+su -c "am force-stop com.roblox.client"
+
+echo "Returned to Termux"
+
+sleep 1
 
 # --- Cookie Injection ---
 echo ""
 echo "--- Cookie Injection ---"
 echo "Downloading roblox_cookie.py ..."
-curl -s -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o roblox_cookie.py && echo "Done"
+curl -s -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o /data/local/tmp/roblox_cookie.py && echo "Done"
 echo "Installing Requirements..."
 (
+  export PATH=/data/data/com.termux/files/usr/bin:$PATH
   export DEBIAN_FRONTEND=noninteractive
   export APT_LISTCHANGES_FRONTEND=none
 
-  pkg update -y >/dev/null &&
-  pkg upgrade -y >/dev/null &&
-  pkg install -y python termux-tools sqlite >/dev/null
-) && echo "Done!"
+  yes N | dpkg --configure -a >>"$HOME/pkg.log" 2>&1 &&
+  apt-get update -y >>"$HOME/pkg.log" 2>&1 &&
+  yes N | apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
+  yes N | apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
+) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
 
 # Get cookie
-read -p "Enter your .ROBLOSECURITY cookie: " roblox_cookie
+echo "Enter your .ROBLOSECURITY cookie:"
+read roblox_cookie
 
 # Run injector
-python ~/storage/downloads/roblox_cookie.py com.roblox.client "$roblox_cookie"
+/data/data/com.termux/files/usr/bin/python /data/local/tmp/roblox_cookie.py com.roblox.client "$roblox_cookie"
 
 # --- Lua Script Execution & DPI Adjustment ---
 echo ""
 echo "--- Executing Lua Script and Adjusting DPI ---"
 
 # Create the lua file
-lua_content='loadstring(game:HttpGet("https://raw.githubusercontent.com/kaisenlmao/loader/refs/heads/main/chiyo.lua"))()'
-echo "$lua_content" > storage/Delta/Autoexecute/a.lua
+mkdir -p /data/data/com.termux/files/home/storage/Delta/Autoexecute
+echo 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kaisenlmao/loader/refs/heads/main/chiyo.lua"))()' \
+> /data/data/com.termux/files/home/storage/Delta/Autoexecute/a.lua
 
 # Adjust DPI (This might require root permissions and could be unreliable)
 echo "Setting device minimum DPI to 800..."
-wm density 800
+su -c "wm density 800"
 
 #Change Android ID
 NEWKEY="2704110A0C0788B4617F7AC74664DF0DCFC9177CE964194495D00211F80A827E"
 IDFILE="/data/system/users/0/settings_ssaid.xml"
 
 su -c "
-sed -i 's/\(name=\"userkey\"[^>]*value=\"\)[^\"]*/\1$NEWKEY/' $IDFILE
-sed -i 's/\(name=\"userkey\"[^>]*defaultValue=\"\)[^\"]*/\1$NEWKEY/' $IDFILE
-chmod 600 $FILE
+sed -i 's/\(name=\"userkey\"[^>]*value=\"\)[^\"]*/\1$NEWKEY/' \"$IDFILE\"
+sed -i 's/\(name=\"userkey\"[^>]*defaultValue=\"\)[^\"]*/\1$NEWKEY/' \"$IDFILE\"
+chmod +x \"$IDFILE\"
 "
 
 echo "Done"
