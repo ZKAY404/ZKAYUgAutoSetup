@@ -83,8 +83,10 @@ echo "Installing Requirements..."
   export DEBIAN_FRONTEND=noninteractive
   export APT_LISTCHANGES_FRONTEND=none
 
-  yes N | dpkg --configure -a >>"$HOME/pkg.log" 2>&1 &&
-  apt-get update -y >>"$HOME/pkg.log" >>"$HOME/pkg.log" 2>&1 &&
+  yes N | dpkg --configure -a >>"$HOME/pkg.log" 2>&1 ||
+  dpkg --configure -a >>"$HOME/pkg.log" 2>&1
+
+  apt-get update -y >>"$HOME/pkg.log" 2>&1 &&
   apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
   apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
 ) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
