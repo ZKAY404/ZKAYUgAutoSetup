@@ -12,21 +12,30 @@ if [ -z "$file" ]; then
     exit 1
 fi
 
-OUT="/data/local/tmp/Delta.apk"
+# Open browser to download Delta manually
+echo "Opening Delta download page in browser..."
+su -c "am start -a android.intent.action.VIEW -d 'https://delta.filenetwork.vip/android.html'"
 
-echo "Found file: $file"
-echo "Downloading..."
+echo ""
+echo "========================================"
+echo "  Download Delta manually from browser"
+echo "  File to download: $file"
+echo "========================================"
+echo ""
+echo "Press Enter when download is complete..."
+read dummy
 
-curl -L \
-  -e "https://delta.filenetwork.vip/android.html" \
-  -A "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36" \
-  -H "Sec-Fetch-Dest: iframe" \
-  -H "Sec-Fetch-Mode: navigate" \
-  -H "Sec-Fetch-Site: same-origin" \
-  "https://delta.filenetwork.vip/file/$file" \
-  -o "$OUT"
+OUT="$HOME/storage/downloads/$file"
 
-echo "Saved as $OUT"
+# Wait for file to appear
+echo "Waiting for $file in Downloads..."
+while true; do
+  if [ -f "$OUT" ]; then
+    echo "File found: $OUT"
+    break
+  fi
+  sleep 2
+done
 
 echo "Checking existing Roblox install..."
 
