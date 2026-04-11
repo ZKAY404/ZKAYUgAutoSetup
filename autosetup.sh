@@ -44,7 +44,16 @@ sleep 3
 echo "Launching Roblox..."
 su -c "monkey -p com.roblox.client -c android.intent.category.LAUNCHER 1"
 
-sleep 5
+echo "Waiting for Roblox to create cookie file..."
+COOKIE_PATH="/data/data/com.roblox.client/app_webview/Default/Cookies"
+while true; do
+  size=$(su -c "wc -c < '$COOKIE_PATH' 2>/dev/null")
+  if [ -n "$size" ] && [ "$size" -gt 1024 ]; then
+    echo "Cookie file found and ready!"
+    break
+  fi
+  sleep 0.5
+done
 
 echo "Force closing Roblox..."
 su -c "am force-stop com.roblox.client"
@@ -57,7 +66,8 @@ sleep 1
 echo ""
 echo "--- Cookie Injection ---"
 echo "Downloading roblox_cookie.py ..."
-curl -s -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o /data/local/tmp/roblox_cookie.py && echo "Done"
+su -c "chmod 777 /data/local/tmp/"
+curl -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o /data/local/tmp/roblox_cookie.py && echo "Done"
 echo "Installing Requirements..."
 (
   export PATH=/data/data/com.termux/files/usr/bin:$PATH
@@ -65,9 +75,9 @@ echo "Installing Requirements..."
   export APT_LISTCHANGES_FRONTEND=none
 
   yes N | dpkg --configure -a >>"$HOME/pkg.log" 2>&1 &&
-  apt-get update -y >>"$HOME/pkg.log" 2>&1 &&
-  yes N | apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
-  yes N | apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
+  apt-get update -y >>"$HOME/pkg.log" >>"$HOME/pkg.log" 2>&1 &&
+  apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
+  apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
 ) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
 
 # Get cookie
