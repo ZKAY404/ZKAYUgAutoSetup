@@ -33,6 +33,8 @@ pkill -f roblox
 # --- Cookie Injection ---
 echo ""
 echo "--- Cookie Injection ---"
+echo "Downloading roblox_cookie.py ..."
+curl -s -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o roblox_cookie.py && echo "Done"
 echo "Installing Requirements..."
 (
   export DEBIAN_FRONTEND=noninteractive
