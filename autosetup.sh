@@ -83,23 +83,15 @@ echo "Downloading roblox_cookie.py ..."
 su -c "chmod 777 /data/local/tmp/"
 curl -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o /data/local/tmp/roblox_cookie.py && echo "Done"
 echo "Installing Requirements..."
-exec 3<&0
-(
-  export PATH=/data/data/com.termux/files/usr/bin:$PATH
-  export DEBIAN_FRONTEND=noninteractive
-  export APT_LISTCHANGES_FRONTEND=none
 
-  ln -sf /data/data/com.termux/files/usr/lib/liblz4.so /data/data/com.termux/files/usr/lib/liblz4.so.1 &&
-  rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
-  rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
-  rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
-  dpkg --configure -a --force-confold &&
-  pkg update -y &&
-  pkg upgrade -y &&
-  pkg install -y python termux-tools sqlite
-) && echo "Done!" || echo "Failed!"
-
-exec 0<&3 3<&-
+ln -sf /data/data/com.termux/files/usr/lib/liblz4.so /data/data/com.termux/files/usr/lib/liblz4.so.1 &&
+rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
+rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
+rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
+dpkg --configure -a --force-confold &&
+pkg update -y &&
+pkg upgrade -y &&
+pkg install -y python termux-tools sqlite
 
 # Run injector
 /data/data/com.termux/files/usr/bin/python /data/local/tmp/roblox_cookie.py com.roblox.client "$roblox_cookie"
