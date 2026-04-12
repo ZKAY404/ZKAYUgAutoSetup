@@ -87,10 +87,10 @@ echo "Installing Requirements..."
   rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
   rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
   rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
-  yes N | dpkg --configure -a; true &&
-  apt-get update -y >>"$HOME/pkg.log" 2>&1 &&
-  apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
-  apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
+  dpkg --configure -a --force-confold; true &&
+  yes | pkg update -y >>"$HOME/pkg.log" 2>&1 &&
+  yes | pkg upgrade -y >>"$HOME/pkg.log" 2>&1 &&
+  yes | pkg install -y python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
 ) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
 
 # Get cookie
