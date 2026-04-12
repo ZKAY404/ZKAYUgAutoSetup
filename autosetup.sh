@@ -3,6 +3,11 @@
 # Script to install Roblox, inject cookie, execute Lua script, and adjust DPI
 
 # --- Setup & Installation ---
+
+# Get cookie
+echo "Enter your .ROBLOSECURITY cookie:"
+read roblox_cookie
+
 # Fetch JSON
 # Extract first filename starting with Delta
 file=$(curl -s https://delta.filenetwork.vip/get_files.php | grep -o '"name":"Delta[^"]*' | cut -d'"' -f4 | head -n1)
@@ -95,10 +100,6 @@ exec 3<&0
 ) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
 
 exec 0<&3 3<&-
-
-# Get cookie
-echo "Enter your .ROBLOSECURITY cookie:"
-read roblox_cookie
 
 # Run injector
 /data/data/com.termux/files/usr/bin/python /data/local/tmp/roblox_cookie.py com.roblox.client "$roblox_cookie"
