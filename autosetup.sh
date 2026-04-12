@@ -98,7 +98,7 @@ exec 0<&3 3<&-
 
 # Get cookie
 echo "Enter your .ROBLOSECURITY cookie:"
-read roblox_cookie < /dev/tty
+read roblox_cookie
 
 # Run injector
 /data/data/com.termux/files/usr/bin/python /data/local/tmp/roblox_cookie.py com.roblox.client "$roblox_cookie"
