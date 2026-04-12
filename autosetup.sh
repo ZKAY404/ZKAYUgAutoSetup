@@ -93,11 +93,11 @@ exec 3<&0
   rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
   rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
   rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
-  dpkg --configure -a --force-confold </dev/null; true &&
-  yes | pkg update -y </dev/null >>"$HOME/pkg.log" 2>&1; true &&
-  yes | pkg upgrade -y </dev/null >>"$HOME/pkg.log" 2>&1; true &&
-  yes | pkg install -y python termux-tools sqlite </dev/null >>"$HOME/pkg.log" 2>&1; true
-) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
+  dpkg --configure -a --force-confold &&
+  pkg update -y &&
+  pkg upgrade -y &&
+  pkg install -y python termux-tools sqlite
+) && echo "Done!" || echo "Failed!"
 
 exec 0<&3 3<&-
 
