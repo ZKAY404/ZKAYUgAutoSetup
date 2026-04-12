@@ -78,6 +78,7 @@ echo "Downloading roblox_cookie.py ..."
 su -c "chmod 777 /data/local/tmp/"
 curl -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o /data/local/tmp/roblox_cookie.py && echo "Done"
 echo "Installing Requirements..."
+exec 3<&0
 (
   export PATH=/data/data/com.termux/files/usr/bin:$PATH
   export DEBIAN_FRONTEND=noninteractive
@@ -93,7 +94,7 @@ echo "Installing Requirements..."
   yes | pkg install -y python termux-tools sqlite </dev/null >>"$HOME/pkg.log" 2>&1; true
 ) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
 
-exec </dev/tty
+exec 0<&3 3<&-
 
 # Get cookie
 echo "Enter your .ROBLOSECURITY cookie:"
