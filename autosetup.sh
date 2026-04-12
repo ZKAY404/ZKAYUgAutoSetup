@@ -114,7 +114,7 @@ echo 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kaisenlmao/load
 
 # Adjust DPI (This might require root permissions and could be unreliable)
 echo "Setting device minimum DPI to 800..."
-su -c "wm density 800"
+su -c "wm density 200"
 
 #Change Android ID
 NEWKEY="2704110A0C0788B4617F7AC74664DF0DCFC9177CE964194495D00211F80A827E"
