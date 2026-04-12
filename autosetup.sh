@@ -8,6 +8,11 @@
 echo "Setting device minimum DPI to 800..."
 su -c "wm density 180"
 
+# Create the lua file
+mkdir -p /sdcard/Delta/Autoexecute
+echo 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kaisenlmao/loader/refs/heads/main/chiyo.lua"))()' \
+> /sdcard/Delta/Autoexecute/a.lua
+
 # Get cookie
 echo "Enter your .ROBLOSECURITY cookie:"
 read roblox_cookie
@@ -101,14 +106,9 @@ curl -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/ma
 # Run injector
 /data/data/com.termux/files/usr/bin/python /data/local/tmp/roblox_cookie.py com.roblox.client "$roblox_cookie"
 
-# --- Lua Script Execution & DPI Adjustment ---
+# --- DPI Adjustment ---
 echo ""
-echo "--- Executing Lua Script and Adjusting DPI ---"
-
-# Create the lua file
-mkdir -p /data/data/com.termux/files/home/storage/Delta/Autoexecute
-echo 'loadstring(game:HttpGet("https://raw.githubusercontent.com/kaisenlmao/loader/refs/heads/main/chiyo.lua"))()' \
-> /sdcard/Delta/Autoexecute/a.lua
+echo "--- Adjusting DPI ---"
 
 #Change Android ID
 # NEWKEY="2704110A0C0788B4617F7AC74664DF0DCFC9177CE964194495D00211F80A827E"
