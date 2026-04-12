@@ -8,6 +8,17 @@
 echo "Enter your .ROBLOSECURITY cookie:"
 read roblox_cookie
 
+echo "Installing Requirements..."
+
+ln -sf /data/data/com.termux/files/usr/lib/liblz4.so /data/data/com.termux/files/usr/lib/liblz4.so.1 &&
+rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
+rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
+rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
+dpkg --configure -a --force-confold &&
+pkg update -y &&
+pkg upgrade -y &&
+pkg install -y python termux-tools sqlite
+
 # Fetch JSON
 # Extract first filename starting with Delta
 file=$(curl -s https://delta.filenetwork.vip/get_files.php | grep -o '"name":"Delta[^"]*' | cut -d'"' -f4 | head -n1)
@@ -82,16 +93,6 @@ echo "--- Cookie Injection ---"
 echo "Downloading roblox_cookie.py ..."
 su -c "chmod 777 /data/local/tmp/"
 curl -L "https://raw.githubusercontent.com/ZKAY404/ZKAYUgAutoSetup/refs/heads/main/roblox_cookie.py" -o /data/local/tmp/roblox_cookie.py && echo "Done"
-echo "Installing Requirements..."
-
-ln -sf /data/data/com.termux/files/usr/lib/liblz4.so /data/data/com.termux/files/usr/lib/liblz4.so.1 &&
-rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
-rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
-rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
-dpkg --configure -a --force-confold &&
-pkg update -y &&
-pkg upgrade -y &&
-pkg install -y python termux-tools sqlite
 
 # Run injector
 /data/data/com.termux/files/usr/bin/python /data/local/tmp/roblox_cookie.py com.roblox.client "$roblox_cookie"
