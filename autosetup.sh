@@ -83,11 +83,14 @@ echo "Installing Requirements..."
   export DEBIAN_FRONTEND=noninteractive
   export APT_LISTCHANGES_FRONTEND=none
 
+  ln -sf /data/data/com.termux/files/usr/lib/liblz4.so /data/data/com.termux/files/usr/lib/liblz4.so.1 &&
+  rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock &&
+  rm -f /data/data/com.termux/files/usr/var/lib/dpkg/lock-frontend &&
+  rm -f /data/data/com.termux/files/usr/var/cache/apt/archives/lock &&
   dpkg --configure -a &&
-  pkg install -y liblz4 >>"$HOME/pkg.log" 2>&1 &&
-  apt-get update -y >>"$HOME/pkg.log" 2>&1 &&
-  apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
-  apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
+  pkg update -y >>"$HOME/pkg.log" 2>&1 &&
+  pkg upgrade -y >>"$HOME/pkg.log" 2>&1 &&
+  pkg install -y python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
 ) && echo "Done!" || echo "Failed! check $HOME/pkg.log"
 
 # Get cookie
