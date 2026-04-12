@@ -84,6 +84,7 @@ echo "Installing Requirements..."
   export APT_LISTCHANGES_FRONTEND=none
 
   dpkg --configure -a &&
+  pkg install -y liblz4 >>"$HOME/pkg.log" 2>&1 &&
   apt-get update -y >>"$HOME/pkg.log" 2>&1 &&
   apt-get upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" >>"$HOME/pkg.log" 2>&1 &&
   apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" python termux-tools sqlite >>"$HOME/pkg.log" 2>&1
