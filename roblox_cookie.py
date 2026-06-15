@@ -7,11 +7,11 @@ import sys
 TEMP_DIR = "/data/data/com.termux/files/home"
 
 def run_cmd(cmd):
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     return result.stdout.strip(), result.stderr.strip()
 
 def run_root(cmd):
-    result = subprocess.run(["su", "-mm", "-c", cmd], capture_output=True, text=True)
+    result = subprocess.run(["su", "-mm", "-c", cmd], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     return result.stdout.strip(), result.stderr.strip()
 
 def get_cookie_db_path(package):
@@ -101,18 +101,16 @@ def select_package(packages):
     print("\nFound Roblox packages:")
     for i, pkg in enumerate(packages, start=1):
         print(f"[{i}] {pkg}")
-    sys.stdout.flush()
+
+    os.system("stty sane") # reset terminal input mode
 
     while True:
-        sys.stdout.write("\nSelect a package number: ")
-        sys.stdout.flush()
-        choice = sys.stdin.readline().strip()
+        choice = input("\nSelect a package number: ").strip()
         if choice.isdigit():
             idx = int(choice)
             if 1 <= idx <= len(packages):
                 return packages[idx - 1]
         print("[!] Invalid selection, try again.")
-        sys.stdout.flush()
 
 def main():
     print("[*] Searching for installed Roblox packages...")
