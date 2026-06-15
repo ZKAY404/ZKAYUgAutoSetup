@@ -100,15 +100,19 @@ def inject_cookie(temp_path, new_cookie):
 def select_package(packages):
     print("\nFound Roblox packages:")
     for i, pkg in enumerate(packages, start=1):
-        print(f"  [{i}] {pkg}")
+        print(f"[{i}] {pkg}")
+    sys.stdout.flush()
 
     while True:
-        choice = input("\nSelect a package number: ").strip()
+        sys.stdout.write("\nSelect a package number: ")
+        sys.stdout.flush()
+        choice = sys.stdin.readline().strip()
         if choice.isdigit():
             idx = int(choice)
             if 1 <= idx <= len(packages):
                 return packages[idx - 1]
         print("[!] Invalid selection, try again.")
+        sys.stdout.flush()
 
 def main():
     print("[*] Searching for installed Roblox packages...")
@@ -122,7 +126,9 @@ def main():
     package = select_package(packages)
     print(f"[*] Selected: {package}")
 
-    new_cookie = input("\nEnter .ROBLOSECURITY cookie value: ").strip()
+    sys.stdout.write("\nEnter .ROBLOSECURITY cookie value: ")
+    sys.stdout.flush()
+    new_cookie = sys.stdin.readline().strip()
     if not new_cookie:
         print("[!] Cookie value cannot be empty")
         sys.exit(1)
