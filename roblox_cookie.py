@@ -17,11 +17,22 @@ def run_root(cmd):
 def get_cookie_db_path(package):
     return f"/data/data/{package}/app_webview/Default/Cookies"
 
+def list_roblox_packages():
+    """List all installed packages starting with com.roblox."""
+    out, err = run_root("pm list packages com.roblox.")
+    packages = []
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("package:"):
+            pkg = line.replace("package:", "").strip()
+            if pkg.startswith("com.roblox."):
+                packages.append(pkg)
+    return sorted(packages)
+
 def copy_db_to_temp(package):
     db_path = get_cookie_db_path(package)
     temp_path = os.path.join(TEMP_DIR, f"roblox_cookies_{package}.db")
 
-    # Use root to check and copy
     out, _ = run_root(f"ls '{db_path}' 2>/dev/null")
     if not out:
         print(f"[!] Cookies file not found at {db_path}")
@@ -86,16 +97,35 @@ def inject_cookie(temp_path, new_cookie):
     except Exception as e:
         return False, str(e)
 
+def select_package(packages):
+    print("\nFound Roblox packages:")
+    for i, pkg in enumerate(packages, start=1):
+        print(f"  [{i}] {pkg}")
+
+    while True:
+        choice = input("\nSelect a package number: ").strip()
+        if choice.isdigit():
+            idx = int(choice)
+            if 1 <= idx <= len(packages):
+                return packages[idx - 1]
+        print("[!] Invalid selection, try again.")
+
 def main():
-    if len(sys.argv) != 3:
-        print("Usage: python roblox_cookie.py <package> <cookie>")
-        print("Example: python roblox_cookie.py com.roblox.client _|WARNING:-DO-NOT-SHARE...")
+    print("[*] Searching for installed Roblox packages...")
+    packages = list_roblox_packages()
+
+    if not packages:
+        print("[!] No packages found starting with 'com.roblox.'")
+        print("[!] Make sure root is working and Roblox is installed")
         sys.exit(1)
 
-    package = sys.argv[1]
-    new_cookie = sys.argv[2]
+    package = select_package(packages)
+    print(f"[*] Selected: {package}")
 
-    print(f"[*] Package: {package}")
+    new_cookie = input("\nEnter .ROBLOSECURITY cookie value: ").strip()
+    if not new_cookie:
+        print("[!] Cookie value cannot be empty")
+        sys.exit(1)
 
     temp_path = copy_db_to_temp(package)
     if not temp_path:
